@@ -920,11 +920,16 @@ function createHandler(getStore2, env = process.env) {
   return async (request) => {
     const url = new URL(request.url);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
-    const password = env.QUIZ_RESULTS_READ_TOKEN;
+    const readToken = env.QUIZ_RESULTS_READ_TOKEN;
+    const dashboardPassword = env.QUIZ_DASHBOARD_PASSWORD;
+    const password = readToken;
     if (request.method === "GET" && !url.searchParams.has("health") || url.searchParams.has("snapshot")) {
       if (!password) return json({ error: "Lecture priv\xE9e non configur\xE9e.", code: "read-token-not-configured" }, 503);
       const supplied = request.headers.get("authorization")?.replace(/^Bearer /, "") || "";
-      if (!timingSafeEqual(Buffer.from(hash(supplied)), Buffer.from(hash(password)))) return json({ error: "Mot de passe requis.", code: "password-required" }, 401);
+      const suppliedHash = Buffer.from(hash(supplied));
+      const readTokenMatches = timingSafeEqual(suppliedHash, Buffer.from(hash(readToken)));
+      const dashboardPasswordMatches = dashboardPassword && timingSafeEqual(suppliedHash, Buffer.from(hash(dashboardPassword)));
+      if (!readTokenMatches && !dashboardPasswordMatches) return json({ error: "Mot de passe requis.", code: "password-required" }, 401);
     }
     if (!["GET", "POST"].includes(request.method)) return json({ error: "M\xE9thode non autoris\xE9e." }, 405);
     const origin = request.headers.get("origin");
@@ -932,7 +937,7 @@ function createHandler(getStore2, env = process.env) {
     try {
       const store = getStore2(storeName(url.hostname));
       if (request.method === "GET") {
-        if (url.searchParams.has("health")) return json({ ok: true, storage: "netlify-blobs", environment: storeName(url.hostname).includes("preview") ? "preview" : "production", privateReads: !!password });
+        if (url.searchParams.has("health")) return json({ ok: true, storage: "netlify-blobs", environment: storeName(url.hostname).includes("preview") ? "preview" : "production", privateReads: !!readToken });
         if (url.searchParams.has("context")) return json(await store.get("dashboard/context", { type: "json", consistency: "strong" }) || { schema: "education-dashboard-context-v1", statuses: {}, reviews: {}, recommendations: [] });
         const id2 = url.searchParams.get("id");
         if (id2) {
