@@ -82,7 +82,7 @@ Anglais : NJ-RL-CHARACTERS — characters, feelings and motivations</textarea><p
     <label class="toolbar" for="sound"><input id="sound" type="checkbox" checked> Activer les sons de validation et de fin</label>
     <div class="toolbar footer"><button id="start" class="primary"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>Commencer</button><label class="secondary" for="loadQuiz"><svg class="icon" aria-hidden="true"><use href="#i-import"/></svg>Importer un quiz JSON</label><input id="loadQuiz" class="hidden" type="file" accept=".json,application/json"></div>
   </section>
-  <p class="site-version">Version 2026.12.04.1 · Dernière mise à jour : 4 décembre 2026</p>
+  <p class="site-version">Version 2026.12.05.1 · Dernière mise à jour : 5 décembre 2026</p>
   <section id="lesson" class="card hidden">
     <div class="lesson-shell">
       <p id="lessonEyebrow" class="eyebrow"></p><h2 id="lessonTitle"></h2><div id="lessonContent"></div>
@@ -1864,6 +1864,7 @@ const reviewedPublicStatuses={"QLM-C2-S04":"acquise","FR-G12":"acquise","FR-G06"
 reviewedPublicStatuses['NJ-RL-CHARACTERS']='testee';
 reviewedPublicStatuses['FR-G05']='acquise';
 reviewedPublicStatuses['FR-G10']='testee';
+for(const id of ['MA-C02','MA-C03','MA-C04','MA-C06','MA-Q01'])reviewedPublicStatuses[id]='acquise';
 for(const q of quizzes){const status=reviewedPublicStatuses[q.id];if(status){if(q.status!==status)q.statusScope=status==='acquise'?'Acquise dans le périmètre testé.':status==='en-cours'?'Compétence à renforcer.':q.statusScope;q.status=status;}}
 // END_REVIEWED_PUBLIC_STATUSES
 const statusKey='education-quiz-status-v1';
