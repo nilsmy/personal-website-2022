@@ -82,7 +82,7 @@ Anglais : NJ-RL-CHARACTERS — characters, feelings and motivations</textarea><p
     <label class="toolbar" for="sound"><input id="sound" type="checkbox" checked> Activer les sons de validation et de fin</label>
     <div class="toolbar footer"><button id="start" class="primary"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>Commencer</button><label class="secondary" for="loadQuiz"><svg class="icon" aria-hidden="true"><use href="#i-import"/></svg>Importer un quiz JSON</label><input id="loadQuiz" class="hidden" type="file" accept=".json,application/json"></div>
   </section>
-  <p class="site-version">Version 2026.12.01.1 · Dernière mise à jour : 1 décembre 2026</p>
+  <p class="site-version">Version 2026.12.05.1 · Dernière mise à jour : 5 décembre 2026</p>
   <section id="lesson" class="card hidden">
     <div class="lesson-shell">
       <p id="lessonEyebrow" class="eyebrow"></p><h2 id="lessonTitle"></h2><div id="lessonContent"></div>
@@ -1862,6 +1862,9 @@ function renderSubjects(){
 // BEGIN_REVIEWED_PUBLIC_STATUSES
 const reviewedPublicStatuses={"QLM-C2-S04":"acquise","FR-G12":"acquise","FR-G06":"acquise","MA-N01":"acquise","MA-N02":"acquise","MA-N03":"acquise","MA-N04":"acquise","MA-N05":"acquise","MA-N06":"acquise","MA-F01":"acquise","MA-F02":"acquise","MA-F03":"acquise","MA-F04":"acquise","MA-M01":"acquise","MA-M02":"acquise","MA-M03":"acquise","MA-M04":"acquise","MA-M05":"acquise","MA-M06":"acquise","MA-M07":"acquise","MA-M08":"acquise","MA-M09":"en-cours","FR-G09-ER-PRESENT":"acquise","FR-G01":"acquise","FR-G07":"acquise","FR-G09-ETRE-AVOIR":"acquise","FR-G11":"acquise","FR-G02":"acquise","FR-G03":"acquise","NJ2-L-PRESENT":"acquise","NJ2-L-PAST":"acquise","NJ2-L-FUTURE":"acquise","NJ-L-SENTENCES":"acquise","NJ2-L-TENSES":"acquise","QLM-C2-S02":"acquise","NJ-RL-EVENTS":"acquise","MA-P03":"acquise","MA-P02":"acquise","MA-M10":"acquise","MA-P04":"acquise","MA-P05":"acquise","MA-P06":"acquise","FR-G04":"en-cours","FR-G09-IRREG":"acquise","MA-P07":"acquise","MA-P08":"acquise","QLM-C2-H05":"acquise","QLM-C2-H06":"acquise"};
 reviewedPublicStatuses['NJ-RL-CHARACTERS']='testee';
+reviewedPublicStatuses['FR-G05']='acquise';
+reviewedPublicStatuses['FR-G10']='testee';
+for(const id of ['MA-C02','MA-C03','MA-C04','MA-C06','MA-Q01'])reviewedPublicStatuses[id]='acquise';
 for(const q of quizzes){const status=reviewedPublicStatuses[q.id];if(status){if(q.status!==status)q.statusScope=status==='acquise'?'Acquise dans le périmètre testé.':status==='en-cours'?'Compétence à renforcer.':q.statusScope;q.status=status;}}
 // END_REVIEWED_PUBLIC_STATUSES
 const statusKey='education-quiz-status-v1';
