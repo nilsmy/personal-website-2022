@@ -73,7 +73,7 @@ Anglais : NJ-RL-CHARACTERS — characters, feelings and motivations</textarea><p
     <details id="skillCard" class="skill-card"><summary>À propos de cette compétence</summary><p id="skillObjective"></p><p id="skillScope"></p><h3>Exemple expliqué</h3><p id="skillExample"></p><p id="skillExampleAnswer"></p><p id="skillFormats"></p></details>
     <div id="lessonOffer" class="lesson-offer hidden"><div><strong>Petite leçon disponible</strong><p id="lessonOfferText"></p></div><button id="openLesson" class="secondary" type="button"><svg class="icon" aria-hidden="true"><use href="#i-help"/></svg>Lire la leçon</button></div>
     <label for="statusSelect">Statut sur cet appareil</label><select id="statusSelect"><option value="pas-testee">Pas testée</option><option value="testee">Testée</option><option value="en-cours">En cours d’apprentissage</option><option value="acquise">Acquise</option></select>
-    <div id="formatControl" class="hidden"><label for="formatSelect">Format</label><select id="formatSelect"><option value="qcm">QCM</option><option value="written">Réponse écrite</option></select></div>
+    <div id="formatControl" class="hidden"><label for="formatSelect">Format</label><select id="formatSelect"><option value="qcm">QCM</option><option id="writtenFormatOption" value="written">Réponse écrite</option><option id="guidedFormatOption" value="guided" hidden>Entraînement guidé — décomposition</option></select></div>
     <label for="questionCount">Nombre de questions</label><select id="questionCount"><option>Chargement…</option></select>
     <p id="longFormatWarning" class="long-format-warning hidden" role="status">Les formats longs peuvent contenir des questions répétées ou similaires, y compris à celles des formats courts.</p>
     <p id="loadStatus"><small>Si ce message reste affiché, ouvre le fichier HTML téléchargé directement dans un navigateur : l’aperçu Google Drive peut bloquer le JavaScript.</small></p>
@@ -82,7 +82,7 @@ Anglais : NJ-RL-CHARACTERS — characters, feelings and motivations</textarea><p
     <label class="toolbar" for="sound"><input id="sound" type="checkbox" checked> Activer les sons de validation et de fin</label>
     <div class="toolbar footer"><button id="start" class="primary"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>Commencer</button><label class="secondary" for="loadQuiz"><svg class="icon" aria-hidden="true"><use href="#i-import"/></svg>Importer un quiz JSON</label><input id="loadQuiz" class="hidden" type="file" accept=".json,application/json"></div>
   </section>
-  <p class="site-version">Version 2026.12.05.1 · Dernière mise à jour : 5 décembre 2026</p>
+  <p class="site-version">Version 2026.12.11.1 · Dernière mise à jour : 11 décembre 2026</p>
   <section id="lesson" class="card hidden">
     <div class="lesson-shell">
       <p id="lessonEyebrow" class="eyebrow"></p><h2 id="lessonTitle"></h2><div id="lessonContent"></div>
@@ -2451,6 +2451,41 @@ el('saveOnline').onclick=async()=>{
   } catch(error){el('copyStatus').textContent='Enregistrement non confirmé. Tu peux réessayer ou télécharger le rapport JSON.';}
   finally{onlineSaveState();}
 };
+// Guided practice is a separate learning activity, not a diagnostic score.
+function buildDecompositionPractice(selected){
+  const questions=[];
+  const addNumber=(exercise,step,prompt,value,explanation,skill,subskillId)=>questions.push({itemId:`MA-M09-GUIDE-${exercise}-${step}`,level:'CE2',skill,subskillId,prompt,format:'written',expected:String(value),accepted:[String(value)],explanation});
+  [[14,3],[16,5],[23,3],[32,7]].forEach(([a,b],i)=>{
+    const d=Math.floor(a/10)*10,u=a-d,good=`(${d} × ${b}) + (${u} × ${b})`,choices=[good,`(${d} × ${b}) + ${u}`,`${d} + (${u} × ${b})`,`(${d} × ${b}) × (${u} × ${b})`],answer=i%4;
+    choices.splice(0,1);choices.splice(answer,0,good);
+    questions.push({itemId:`MA-M09-GUIDE-${i+1}-choix`,level:'CE2',skill:'Choisir la décomposition',subskillId:'MA-M09-CHOIX',prompt:`Exercice ${i+1}/12 — Quelle décomposition permet de calculer ${a} × ${b} ?`,choices,answer,explanation:`${a} = ${d} + ${u} ; on multiplie chaque partie par ${b} : ${good}.`});
+  });
+  [[12,7],[17,3],[24,5],[31,3],[15,3],[18,5],[23,7],[34,3]].forEach(([a,b],i)=>{
+    const n=i+5,d=Math.floor(a/10)*10,u=a-d,p=d*b,q=u*b,free=i>=4;
+    if(free)addNumber(n,'dizaines',`Exercice ${n}/12 — Pour décomposer ${a} × ${b}, combien vaut la partie des dizaines de ${a} ?`,d,`${a} = ${d} + ${u}.`,'Décomposer avec guidage','MA-M09-PRODUCTION');
+    const setup=free?`${a} = ${d} + ${u}`:`${a} × ${b} = (${d} × ${b}) + (${u} × ${b})`;
+    addNumber(n,'produit-dizaines',`Exercice ${n}/12 — ${setup}. Combien font ${d} × ${b} ?`,p,`${d} × ${b} = ${p}.`,free?'Décomposer avec guidage':'Calculer les produits intermédiaires',free?'MA-M09-PRODUCTION':'MA-M09-PRODUITS');
+    addNumber(n,'produit-unites',`Exercice ${n}/12 — ${setup}. Combien font ${u} × ${b} ?`,q,`${u} × ${b} = ${q}.`,free?'Décomposer avec guidage':'Calculer les produits intermédiaires',free?'MA-M09-PRODUCTION':'MA-M09-PRODUITS');
+    addNumber(n,'somme',`Exercice ${n}/12 — Combien font ${p} + ${q} ?`,p+q,`${a} × ${b} = ${p} + ${q} = ${p+q}.`,free?'Décomposer avec guidage':'Calculer les produits intermédiaires',free?'MA-M09-PRODUCTION':'MA-M09-PRODUITS');
+  });
+  return {...selected,title:'Multiplier par décomposition — entraînement guidé',responseFormat:'guided-decomposition',guidedPractice:true,questions};
+}
+const formatsBeforeGuided=renderFormats;
+renderFormats=function(){formatsBeforeGuided();const selected=el('start').disabled?null:quizzes[Number(el('quizSelect').value)],guided=selected&&selected.id==='MA-M09';el('guidedFormatOption').hidden=!guided;el('writtenFormatOption').hidden=!selected||!writtenIds.has(selected.id);if(guided)el('formatControl').classList.remove('hidden');};
+const countsBeforeGuided=renderQuestionCounts;
+renderQuestionCounts=function(){if(el('formatSelect').value!=='guided')return countsBeforeGuided();const option=document.createElement('option');option.value='32';option.textContent='12 exercices (32 étapes)';el('questionCount').replaceChildren(option);el('questionCount').disabled=true;el('longFormatWarning').classList.add('hidden');};
+const startBeforeGuided=el('start').onclick;
+let guidedIntroReady=false;
+el('start').onclick=()=>{
+  if(el('formatSelect').value!=='guided')return startBeforeGuided();
+  const selected=quizzes[Number(el('quizSelect').value)];
+  if(!guidedIntroReady){el('lessonEyebrow').textContent='MA-M09 · Entraînement guidé';el('lessonTitle').textContent='Multiplier par décomposition';el('lessonContent').innerHTML='<p>Pour ces 12 exercices, on sépare les dizaines et les unités. Tu as fini après les 12 exercices et leur correction.</p><p><strong>Exemple : 13 × 3</strong></p><p>13 = 10 + 3. On multiplie chaque partie par 3 :</p><p><strong>13 × 3 = (10 × 3) + (3 × 3) = 30 + 9 = 39.</strong></p><p>Treize groupes de trois, c’est dix groupes de trois et encore trois groupes de trois.</p>';guidedIntroReady=true;show('lesson');return;}
+  guidedIntroReady=false;quiz=validate(buildDecompositionPractice(selected));index=0;responses=[];immediateFeedback=true;soundEnabled=el('sound').checked;if(soundEnabled){const A=window.AudioContext||window.webkitAudioContext;if(A){if(!audioContext)audioContext=new A();audioContext.resume().catch(()=>{});}}startedAt=new Date().toISOString();show('play');el('audioPanel').classList.add('hidden');render();
+};
+const lessonBackBeforeGuided=el('lessonBack').onclick;
+el('lessonBack').onclick=()=>{guidedIntroReady=false;lessonBackBeforeGuided();};
+const reportBeforeGuided=report;
+report=function(){const data=reportBeforeGuided();if(quiz.guidedPractice){data.activityType='guided-practice';data.lessonViewed=true;data.interpretation='Entraînement guidé avec correction immédiate ; réponses initiales par étape, sans conclusion de maîtrise autonome.';}return data;};
 renderRecommendationList();
 renderSubjects();
 // Links from the parent dashboard select a competency without starting a run.
