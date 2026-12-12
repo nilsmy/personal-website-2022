@@ -82,7 +82,7 @@ Anglais : NJ-RL-CHARACTERS — characters, feelings and motivations</textarea><p
     <label class="toolbar" for="sound"><input id="sound" type="checkbox" checked> Activer les sons de validation et de fin</label>
     <div class="toolbar footer"><button id="start" class="primary"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>Commencer</button><label class="secondary" for="loadQuiz"><svg class="icon" aria-hidden="true"><use href="#i-import"/></svg>Importer un quiz JSON</label><input id="loadQuiz" class="hidden" type="file" accept=".json,application/json"></div>
   </section>
-  <p class="site-version">Version 2026.12.11.1 · Dernière mise à jour : 11 décembre 2026</p>
+  <p class="site-version">Version 2026.12.12.1 · Dernière mise à jour : 12 décembre 2026</p>
   <section id="lesson" class="card hidden">
     <div class="lesson-shell">
       <p id="lessonEyebrow" class="eyebrow"></p><h2 id="lessonTitle"></h2><div id="lessonContent"></div>
@@ -2486,7 +2486,17 @@ el('start').onclick=()=>{
 const lessonBackBeforeGuided=el('lessonBack').onclick;
 el('lessonBack').onclick=()=>{guidedIntroReady=false;lessonBackBeforeGuided();};
 const reportBeforeGuided=report;
-report=function(){const data=reportBeforeGuided();if(quiz.guidedPractice){data.activityType='guided-practice';data.lessonViewed=true;data.interpretation='Entraînement guidé avec correction immédiate ; réponses initiales par étape, sans conclusion de maîtrise autonome.';}return data;};
+const guidedStepLabels={choice:'Choisir la décomposition',tens:'Identifier les dizaines',products:'Calculer les produits intermédiaires',sum:'Additionner les produits'};
+function guidedStep(itemId){if(/-choix$/.test(itemId))return 'choice';if(/-produit-(dizaines|unites)$/.test(itemId))return 'products';if(/-dizaines$/.test(itemId))return 'tens';if(/-somme$/.test(itemId))return 'sum';return null;}
+function guidedBreakdown(questions,answers){
+  const rows=Object.fromEntries(Object.entries(guidedStepLabels).map(([id,label])=>[id,{label,planned:0,answered:0,correct:0,incorrect:0,unknown:0,skipped:0,flagged:0}]));
+  for(const q of questions){const id=guidedStep(q.itemId||'');if(id)rows[id].planned++;}
+  for(const r of answers){const id=guidedStep(r.itemId||'');if(!id)continue;const row=rows[id];row.answered++;if(r.skipped)row.skipped++;else if(r.unknown)row.unknown++;else if(r.correct)row.correct++;else row.incorrect++;if(r.itemIssue)row.flagged++;}
+  return rows;
+}
+report=function(){const data=reportBeforeGuided();if(quiz.guidedPractice){data.activityType='guided-practice';data.lessonViewed=true;data.guidedBreakdown=guidedBreakdown(quiz.questions,data.responses);data.interpretation='Entraînement guidé avec correction immédiate ; réponses initiales par étape, sans conclusion de maîtrise autonome.';}return data;};
+const finishBeforeGuidedBreakdown=finish;
+finish=function(incomplete=false){finishBeforeGuidedBreakdown(incomplete);if(!quiz.guidedPractice)return;const data=JSON.parse(el('report').textContent),content=[];const intro=document.createElement('p');intro.textContent='Bilan des premières réponses — activité guidée avec correction immédiate.';content.push(intro);for(const row of Object.values(data.guidedBreakdown)){const p=document.createElement('p'),scored=row.answered-row.skipped;const notes=[];if(row.incorrect)notes.push(`${row.incorrect} incorrecte(s)`);if(row.unknown)notes.push(`${row.unknown} « je ne sais pas »`);if(row.skipped)notes.push(`${row.skipped} passée(s)`);if(row.flagged)notes.push(`${row.flagged} signalée(s)`);p.textContent=`${row.label} : ${row.answered?`${row.correct}/${scored} correcte(s)`:'non abordé'}${notes.length?' · '+notes.join(', '):''} (${row.answered}/${row.planned} étapes abordées).`;content.push(p);}const note=document.createElement('p');note.textContent='Les étapes ultérieures peuvent bénéficier des corrections précédentes : ce bilan ne mesure pas à lui seul une maîtrise autonome.';content.push(note);el('breakdown').replaceChildren(...content);};
 renderRecommendationList();
 renderSubjects();
 // Links from the parent dashboard select a competency without starting a run.
