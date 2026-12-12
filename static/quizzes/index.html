@@ -2474,6 +2474,7 @@ const formatsBeforeGuided=renderFormats;
 renderFormats=function(){formatsBeforeGuided();const selected=el('start').disabled?null:quizzes[Number(el('quizSelect').value)],guided=selected&&selected.id==='MA-M09';el('guidedFormatOption').hidden=!guided;el('writtenFormatOption').hidden=!selected||!writtenIds.has(selected.id);if(guided)el('formatControl').classList.remove('hidden');};
 const countsBeforeGuided=renderQuestionCounts;
 renderQuestionCounts=function(){if(el('formatSelect').value!=='guided')return countsBeforeGuided();const option=document.createElement('option');option.value='32';option.textContent='12 exercices (32 étapes)';el('questionCount').replaceChildren(option);el('questionCount').disabled=true;el('longFormatWarning').classList.add('hidden');};
+el('formatSelect').onchange=()=>renderQuestionCounts();
 const startBeforeGuided=el('start').onclick;
 let guidedIntroReady=false;
 el('start').onclick=()=>{
